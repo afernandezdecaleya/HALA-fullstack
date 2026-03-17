@@ -2,7 +2,6 @@ import { appData } from "./datos.js";
 
 const container = document.getElementById("app-container");
 const userDisplay = document.getElementById("userDisplay");
-const btnNavLogin = document.getElementById("btnNavLogin");
 
 // --- FUNCIÓN 1: DASHBOARD (LANDING) ---
 function renderDashboard() {
@@ -45,65 +44,196 @@ function renderDashboard() {
 // --- FUNCIÓN 2: LOGIN ---
 function renderLogin() {
 	container.innerHTML = `
-        <div class="login-wrapper">
-            <div class="login-box">
-                <div class="login-header">
-                    <h2>INICIO DE SESIÓN</h2>
-                </div>
-                <div class="login-body">
-                    <div id="loginError" class="login-error" style="display:none;">
-                        Usuario o contraseña incorrectos.
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-5">
+                <div class="card shadow">
+                    <div class="card-header login-header text-center py-3">
+                        <h4 class="mb-0">INICIO DE SESIÓN</h4>
                     </div>
-                    <div class="login-field">
-                        <label for="loginEmail">Usuario</label>
-                        <input type="email" id="loginEmail" placeholder="ejemplo@test.com" autocomplete="username">
+                    <div class="card-body p-4">
+                        <div id="loginError" class="alert alert-danger d-none">
+                            Usuario o contraseña incorrectos.
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Usuario</label>
+                            <input type="email" id="loginEmail" class="form-control" placeholder="ejemplo@test.com">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Contraseña</label>
+                            <input type="password" id="loginPass" class="form-control">
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="#" id="linkRegistro" class="small text-muted">Registrarse</a>
+                            <button id="doLogin" class="btn btn-login">Iniciar sesión</button>
+                        </div>
                     </div>
-                    <div class="login-field">
-                        <label for="loginPass">Contraseña</label>
-                        <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+                    <div class="card-footer text-end">
+                        <a href="#" id="linkOlvido" class="small text-muted">¿Ha olvidado su contraseña?</a>
                     </div>
-                    <button id="doLogin">Iniciar sesión</button>
-                </div>
-                <div class="login-footer">
-                    <a href="#" id="linkRegistro">Registrarse</a>
-                    <a href="#" id="linkOlvido">¿Ha olvidado su contraseña?</a>
                 </div>
             </div>
         </div>`;
 
-	// Listener principal del botón login
 	document.getElementById("doLogin").addEventListener("click", () => {
-		const email = document.getElementById("loginEmail").value.trim();
+		const email = document.getElementById("loginEmail").value;
 		const pass = document.getElementById("loginPass").value;
-		const errorDiv = document.getElementById("loginError");
-
 		const user = appData.usuarios.find((u) => u.email === email && u.password === pass);
 
 		if (user) {
 			appData.usuarioLogueado = user;
 			userDisplay.innerText = user.email;
-			btnNavLogin.textContent = "Cerrar sesión";
 			renderDashboard();
 		} else {
-			errorDiv.style.display = "block";
+			document.getElementById("loginError").classList.remove("d-none");
 		}
 	});
 
-	// Permitir pulsar Enter para hacer login
-	document.getElementById("loginPass").addEventListener("keydown", (e) => {
-		if (e.key === "Enter") document.getElementById("doLogin").click();
-	});
-
-	// Enlace registrarse → va a gestión de usuarios (alta)
 	document.getElementById("linkRegistro").addEventListener("click", (e) => {
 		e.preventDefault();
-		renderGestionUsuarios();
+		renderRegistro();
 	});
 
-	// Enlace olvidó contraseña → aviso simple
 	document.getElementById("linkOlvido").addEventListener("click", (e) => {
 		e.preventDefault();
-		alert("Funcionalidad de recuperación de contraseña no disponible en este prototipo.");
+		renderOlvidoPassword();
+	});
+}
+
+// --- FUNCIÓN 2b: REGISTRO ---
+function renderRegistro() {
+	container.innerHTML = `
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-5">
+                <div class="card shadow">
+                    <div class="card-header login-header text-center py-3">
+                        <h4 class="mb-0">REGISTRO</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div id="registroError" class="alert alert-danger d-none"></div>
+                        <div id="registroOk" class="alert alert-success d-none">
+                            Usuario registrado correctamente.
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nombre</label>
+                            <input type="text" id="regNombre" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="regEmail" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Contraseña</label>
+                            <input type="password" id="regPass" class="form-control">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Tipo</label>
+                            <select id="regTipo" class="form-select">
+                                <option value="Ofertante">Ofertante</option>
+                                <option value="Demandante">Demandante</option>
+                            </select>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="#" id="linkVolver" class="small text-muted">Volver al login</a>
+                            <button id="doRegistro" class="btn btn-login">Registrarse</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+
+	document.getElementById("doRegistro").addEventListener("click", () => {
+		const nombre = document.getElementById("regNombre").value.trim();
+		const email = document.getElementById("regEmail").value.trim();
+		const pass = document.getElementById("regPass").value;
+		const tipo = document.getElementById("regTipo").value;
+		const errorDiv = document.getElementById("registroError");
+		const okDiv = document.getElementById("registroOk");
+
+		if (!nombre || !email || !pass) {
+			errorDiv.textContent = "Rellena todos los campos.";
+			errorDiv.classList.remove("d-none");
+			return;
+		}
+
+		const existe = appData.usuarios.find((u) => u.email === email);
+		if (existe) {
+			errorDiv.textContent = "Ese email ya está registrado.";
+			errorDiv.classList.remove("d-none");
+			return;
+		}
+
+		appData.usuarios.push({
+			id: Date.now(),
+			nombre,
+			email,
+			password: pass,
+			tipo,
+			fecha: new Date().toLocaleDateString("es-ES"),
+		});
+
+		errorDiv.classList.add("d-none");
+		okDiv.classList.remove("d-none");
+	});
+
+	document.getElementById("linkVolver").addEventListener("click", (e) => {
+		e.preventDefault();
+		renderLogin();
+	});
+}
+
+// --- FUNCIÓN 2c: OLVIDÓ CONTRASEÑA ---
+function renderOlvidoPassword() {
+	container.innerHTML = `
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-5">
+                <div class="card shadow">
+                    <div class="card-header login-header text-center py-3">
+                        <h4 class="mb-0">RESTABLECER CONTRASEÑA</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div id="olvidoError" class="alert alert-danger d-none"></div>
+                        <div id="olvidoOk" class="alert alert-success d-none">
+                            Contraseña actualizada correctamente.
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="olvidoEmail" class="form-control">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Nueva contraseña</label>
+                            <input type="password" id="olvidoPass" class="form-control">
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="#" id="linkVolverOlvido" class="small text-muted">Volver al login</a>
+                            <button id="doOlvido" class="btn btn-login">Restablecer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+
+	document.getElementById("doOlvido").addEventListener("click", () => {
+		const email = document.getElementById("olvidoEmail").value.trim();
+		const pass = document.getElementById("olvidoPass").value;
+		const errorDiv = document.getElementById("olvidoError");
+		const okDiv = document.getElementById("olvidoOk");
+
+		const user = appData.usuarios.find((u) => u.email === email);
+
+		if (!user) {
+			errorDiv.textContent = "No existe ningún usuario con ese email.";
+			errorDiv.classList.remove("d-none");
+			return;
+		}
+
+		user.password = pass;
+		errorDiv.classList.add("d-none");
+		okDiv.classList.remove("d-none");
+	});
+
+	document.getElementById("linkVolverOlvido").addEventListener("click", (e) => {
+		e.preventDefault();
+		renderLogin();
 	});
 }
 
@@ -135,19 +265,12 @@ function renderGestionOfertas() {
 			lista.innerHTML += `
                 <li class="list-group-item d-flex justify-content-between align-items-center">
                     <span><strong>${p.tipo.toUpperCase()}:</strong> ${p.titulo}</span>
-                    <button class="btn btn-danger btn-sm borrar-pub" data-index="${i}">Borrar</button>
+                    <button class="btn btn-danger btn-sm" onclick="borrarP(${i})">Borrar</button>
                 </li>`;
-		});
-		// Listeners de borrado con delegación
-		lista.querySelectorAll(".borrar-pub").forEach((btn) => {
-			btn.addEventListener("click", () => {
-				appData.publicaciones.splice(Number(btn.dataset.index), 1);
-				dibujarLista();
-			});
 		});
 	};
 
-	document.getElementById("btnGuardar").addEventListener("click", () => {
+	document.getElementById("btnGuardar").onclick = () => {
 		appData.publicaciones.push({
 			titulo: document.getElementById("newTit").value,
 			desc: document.getElementById("newDesc").value,
@@ -156,8 +279,12 @@ function renderGestionOfertas() {
 			color: document.getElementById("newTipo").value === "oferta" ? "primary" : "success",
 		});
 		dibujarLista();
-	});
+	};
 
+	window.borrarP = (i) => {
+		appData.publicaciones.splice(i, 1);
+		dibujarLista();
+	};
 	dibujarLista();
 }
 
@@ -165,96 +292,36 @@ function renderGestionOfertas() {
 function renderGestionUsuarios() {
 	container.innerHTML = `
         <h3>Gestión Usuarios</h3>
-        <div class="row mt-4">
-            <div class="col-md-5">
-                <h5>Añadir usuario</h5>
-                <input type="text"  id="uNombre" class="form-control mb-2" placeholder="Nombre">
-                <input type="email" id="uEmail"  class="form-control mb-2" placeholder="Email">
-                <input type="password" id="uPass" class="form-control mb-2" placeholder="Contraseña">
-                <select id="uTipo" class="form-control mb-3">
-                    <option value="Ofertante">Ofertante</option>
-                    <option value="Demandante">Demandante</option>
-                </select>
-                <button id="btnAddUser" class="btn btn-dark w-100">Añadir usuario</button>
-            </div>
-            <div class="col-md-7">
-                <h5>Usuarios registrados</h5>
-                <div class="bg-light p-3 border">
-                    <table class="table table-bordered bg-white mb-0">
-                        <thead><tr><th>Nombre</th><th>Tipo</th><th>Fecha</th><th>Acción</th></tr></thead>
-                        <tbody id="tablaUsuarios"></tbody>
-                    </table>
-                </div>
-            </div>
+        <div class="bg-light p-4 border">
+            <input type="text" class="form-control mb-3 w-50" placeholder="Buscar usuario...">
+            <table class="table table-bordered bg-white">
+                <thead><tr><th>Nombre</th><th>Tipo</th><th>Fecha</th><th>Acción</th></tr></thead>
+                <tbody id="tablaUsuarios"></tbody>
+            </table>
         </div>`;
 
-	const dibujarTabla = () => {
-		const tabla = document.getElementById("tablaUsuarios");
-		tabla.innerHTML = "";
-		appData.usuarios.forEach((u, i) => {
-			tabla.innerHTML += `
-                <tr>
-                    <td>${u.nombre}</td>
-                    <td>${u.tipo}</td>
-                    <td>${u.fecha}</td>
-                    <td><button class="btn btn-danger btn-sm borrar-user" data-index="${i}">Baja</button></td>
-                </tr>`;
-		});
-		tabla.querySelectorAll(".borrar-user").forEach((btn) => {
-			btn.addEventListener("click", () => {
-				appData.usuarios.splice(Number(btn.dataset.index), 1);
-				dibujarTabla();
-			});
-		});
-	};
-
-	document.getElementById("btnAddUser").addEventListener("click", () => {
-		const nombre = document.getElementById("uNombre").value.trim();
-		const email = document.getElementById("uEmail").value.trim();
-		const pass = document.getElementById("uPass").value;
-		const tipo = document.getElementById("uTipo").value;
-		if (!nombre || !email || !pass) {
-			alert("Rellena todos los campos");
-			return;
-		}
-		appData.usuarios.push({
-			id: Date.now(),
-			nombre,
-			email,
-			password: pass,
-			tipo,
-			fecha: new Date().toLocaleDateString("es-ES"),
-		});
-		dibujarTabla();
+	const tabla = document.getElementById("tablaUsuarios");
+	appData.usuarios.forEach((u, i) => {
+		tabla.innerHTML += `
+            <tr>
+                <td>${u.nombre}</td>
+                <td>${u.tipo}</td>
+                <td>${u.fecha}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="borrarU(${i})">Baja</button></td>
+            </tr>`;
 	});
 
-	dibujarTabla();
+	window.borrarU = (i) => {
+		appData.usuarios.splice(i, 1);
+		renderGestionUsuarios();
+	};
 }
 
 // --- EVENTOS DEL MENÚ ---
-document.getElementById("linkHome").addEventListener("click", (e) => {
-	e.preventDefault();
-	renderDashboard();
-});
-document.getElementById("linkGestion").addEventListener("click", (e) => {
-	e.preventDefault();
-	renderGestionOfertas();
-});
-document.getElementById("linkUsuarios").addEventListener("click", (e) => {
-	e.preventDefault();
-	renderGestionUsuarios();
-});
-
-btnNavLogin.addEventListener("click", () => {
-	if (appData.usuarioLogueado) {
-		appData.usuarioLogueado = null;
-		userDisplay.innerText = "Invitado";
-		btnNavLogin.textContent = "Login";
-		renderDashboard();
-	} else {
-		renderLogin();
-	}
-});
+document.getElementById("linkHome").onclick = renderDashboard;
+document.getElementById("linkGestion").onclick = renderGestionOfertas;
+document.getElementById("linkUsuarios").onclick = renderGestionUsuarios;
+document.getElementById("btnNavLogin").onclick = renderLogin;
 
 // Carga inicial
 renderDashboard();

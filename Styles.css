@@ -1,0 +1,30 @@
+/* ── Navbar ── */
+.navbar-brand {
+	font-weight: bold;
+	letter-spacing: 1px;
+}
+
+/* ── Cards dashboard ── */
+.card-oferta {
+	border-left: 5px solid #0d6efd;
+}
+.card-demanda {
+	border-left: 5px solid #198754;
+}
+
+/* ── Login ── */
+.login-header {
+	background-color: #9fa8da;
+	color: #1a237e;
+}
+
+.btn-login {
+	background-color: #9fa8da;
+	color: #1a237e;
+	border: 1px solid #7986cb;
+}
+
+.btn-login:hover {
+	background-color: #7986cb;
+	color: #fff;
+}
