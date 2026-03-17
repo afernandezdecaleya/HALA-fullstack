@@ -1,138 +1,150 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>HALA-JOBS | Login</title>
-		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-		<link rel="stylesheet" href="styles.css" />
-	</head>
-	<body>
-		<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-			<div class="container">
-				<a class="navbar-brand" href="index.html">HALA-JOBS</a>
-				<div class="collapse navbar-collapse">
-					<ul class="navbar-nav me-auto">
-						<li class="nav-item">
-							<a class="nav-link" href="index.html">Inicio</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link" href="gestion-ofertas.html">Gestión Ofertas/Demandas</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link" href="gestion-usuarios.html">Gestión Usuarios</a>
-						</li>
-					</ul>
-					<div class="d-flex align-items-center">
-						<span id="userDisplay" class="text-light me-3 small">Invitado</span>
-						<a href="login.html" class="btn btn-outline-light btn-sm">Login</a>
-					</div>
-				</div>
-			</div>
-		</nav>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HALA-JOBS | Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
 
-		<main class="container mt-5">
-			<!-- SECCIÓN LOGIN -->
-			<div id="seccionLogin">
-				<div class="row justify-content-center mt-4">
-					<div class="col-md-5">
-						<div class="card shadow">
-							<div class="card-header login-header text-center py-3">
-								<h4 class="mb-0">INICIO DE SESIÓN</h4>
-							</div>
-							<div class="card-body p-4">
-								<p id="mensajeErrorLogin" class="text-danger" style="display: none">Usuario o contraseña incorrectos.</p>
-								<div class="mb-3">
-									<label class="form-label">Usuario</label>
-									<input type="email" id="inputEmail" class="form-control" placeholder="ejemplo@test.com" />
-								</div>
-								<div class="mb-4">
-									<label class="form-label">Contraseña</label>
-									<input type="password" id="inputPassword" class="form-control" />
-								</div>
-								<div class="d-flex justify-content-between align-items-center">
-									<a href="#" id="enlaceRegistro" class="small text-muted">Registrarse</a>
-									<button id="botonIniciarSesion" class="btn btn-login">Iniciar sesión</button>
-								</div>
-							</div>
-							<div class="card-footer text-end">
-								<a href="#" id="enlaceOlvidePassword" class="small text-muted">¿Ha olvidado su contraseña?</a>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
+    <!-- Prompt Claude: "como hacer una navbar con bootstrap 5 con enlaces a otras páginas" -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">HALA-JOBS</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="gestion-ofertas.html">Gestión Ofertas/Demandas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="gestion-usuarios.html">Gestión Usuarios</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <span id="userDisplay" class="text-light me-3 small">Invitado</span>
+                    <a href="login.html" class="btn btn-outline-light btn-sm">Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
 
-			<!-- SECCIÓN REGISTRO -->
-			<div id="seccionRegistro" style="display: none">
-				<div class="row justify-content-center mt-4">
-					<div class="col-md-5">
-						<div class="card shadow">
-							<div class="card-header login-header text-center py-3">
-								<h4 class="mb-0">REGISTRO</h4>
-							</div>
-							<div class="card-body p-4">
-								<p id="mensajeErrorRegistro" class="text-danger" style="display: none"></p>
-								<p id="mensajeOkRegistro" class="text-success" style="display: none">Usuario registrado correctamente.</p>
-								<div class="mb-3">
-									<label class="form-label">Nombre</label>
-									<input type="text" id="inputNombre" class="form-control" />
-								</div>
-								<div class="mb-3">
-									<label class="form-label">Email</label>
-									<input type="email" id="inputEmailRegistro" class="form-control" />
-								</div>
-								<div class="mb-3">
-									<label class="form-label">Contraseña</label>
-									<input type="password" id="inputPasswordRegistro" class="form-control" />
-								</div>
-								<div class="mb-4">
-									<label class="form-label">Tipo</label>
-									<select id="selectTipo" class="form-select">
-										<option value="Ofertante">Ofertante</option>
-										<option value="Demandante">Demandante</option>
-									</select>
-								</div>
-								<div class="d-flex justify-content-between align-items-center">
-									<a href="#" id="enlaceVolverLogin" class="small text-muted">Volver al login</a>
-									<button id="botonRegistrarse" class="btn btn-login">Registrarse</button>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
+    <main class="container mt-5">
 
-			<!-- SECCIÓN OLVIDÉ CONTRASEÑA -->
-			<div id="seccionOlvido" style="display: none">
-				<div class="row justify-content-center mt-4">
-					<div class="col-md-5">
-						<div class="card shadow">
-							<div class="card-header login-header text-center py-3">
-								<h4 class="mb-0">RESTABLECER CONTRASEÑA</h4>
-							</div>
-							<div class="card-body p-4">
-								<p id="mensajeErrorOlvido" class="text-danger" style="display: none"></p>
-								<p id="mensajeOkOlvido" class="text-success" style="display: none">Contraseña actualizada correctamente.</p>
-								<div class="mb-3">
-									<label class="form-label">Email</label>
-									<input type="email" id="inputEmailOlvido" class="form-control" />
-								</div>
-								<div class="mb-4">
-									<label class="form-label">Nueva contraseña</label>
-									<input type="password" id="inputPasswordNueva" class="form-control" />
-								</div>
-								<div class="d-flex justify-content-between align-items-center">
-									<a href="#" id="enlaceVolverLoginOlvido" class="small text-muted">Volver al login</a>
-									<button id="botonRestablecer" class="btn btn-login">Restablecer</button>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</main>
+        <!-- Prompt Claude: "como mostrar y ocultar secciones en html con javascript usando display" -->
 
-		<script type="module" src="login.js"></script>
-	</body>
+        <!-- SECCIÓN LOGIN -->
+        <div id="seccionLogin">
+            <div class="row justify-content-center mt-4">
+                <div class="col-md-5">
+                    <div class="card shadow">
+                        <div class="card-header login-header text-center py-3">
+                            <h4 class="mb-0">INICIO DE SESIÓN</h4>
+                        </div>
+                        <div class="card-body p-4">
+                            <p id="mensajeErrorLogin" class="text-danger" style="display:none;">
+                                Usuario o contraseña incorrectos.
+                            </p>
+                            <div class="mb-3">
+                                <label class="form-label">Usuario</label>
+                                <input type="email" id="inputEmail" class="form-control" placeholder="ejemplo@test.com">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Contraseña</label>
+                                <input type="password" id="inputPassword" class="form-control">
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="#" id="enlaceRegistro" class="small text-muted">Registrarse</a>
+                                <button id="botonIniciarSesion" class="btn btn-login">Iniciar sesión</button>
+                            </div>
+                        </div>
+                        <div class="card-footer text-end">
+                            <a href="#" id="enlaceOlvidePassword" class="small text-muted">¿Ha olvidado su contraseña?</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN REGISTRO -->
+        <div id="seccionRegistro" style="display:none;">
+            <div class="row justify-content-center mt-4">
+                <div class="col-md-5">
+                    <div class="card shadow">
+                        <div class="card-header login-header text-center py-3">
+                            <h4 class="mb-0">REGISTRO</h4>
+                        </div>
+                        <div class="card-body p-4">
+                            <p id="mensajeErrorRegistro" class="text-danger" style="display:none;"></p>
+                            <p id="mensajeOkRegistro" class="text-success" style="display:none;">
+                                Usuario registrado correctamente.
+                            </p>
+                            <div class="mb-3">
+                                <label class="form-label">Nombre</label>
+                                <input type="text" id="inputNombre" class="form-control">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" id="inputEmailRegistro" class="form-control">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Contraseña</label>
+                                <input type="password" id="inputPasswordRegistro" class="form-control">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Tipo</label>
+                                <select id="selectTipo" class="form-select">
+                                    <option value="Ofertante">Ofertante</option>
+                                    <option value="Demandante">Demandante</option>
+                                </select>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="#" id="enlaceVolverLogin" class="small text-muted">Volver al login</a>
+                                <button id="botonRegistrarse" class="btn btn-login">Registrarse</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECCIÓN OLVIDÉ CONTRASEÑA -->
+        <div id="seccionOlvido" style="display:none;">
+            <div class="row justify-content-center mt-4">
+                <div class="col-md-5">
+                    <div class="card shadow">
+                        <div class="card-header login-header text-center py-3">
+                            <h4 class="mb-0">RESTABLECER CONTRASEÑA</h4>
+                        </div>
+                        <div class="card-body p-4">
+                            <p id="mensajeErrorOlvido" class="text-danger" style="display:none;"></p>
+                            <p id="mensajeOkOlvido" class="text-success" style="display:none;">
+                                Contraseña actualizada correctamente.
+                            </p>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" id="inputEmailOlvido" class="form-control">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Nueva contraseña</label>
+                                <input type="password" id="inputPasswordNueva" class="form-control">
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="#" id="enlaceVolverLoginOlvido" class="small text-muted">Volver al login</a>
+                                <button id="botonRestablecer" class="btn btn-login">Restablecer</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script type="module" src="login.js"></script>
+</body>
 </html>
