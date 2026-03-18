@@ -1,5 +1,3 @@
-// Lógica de la página de gestión de usuarios
-
 import { appData } from "./datos.js";
 
 // Comprobar si hay usuario logueado y mostrarlo en el navbar
@@ -8,7 +6,6 @@ if (emailUsuario) {
 	document.getElementById("userDisplay").innerText = emailUsuario;
 }
 
-// Función que dibuja la tabla con todos los usuarios
 function dibujarTablaUsuarios() {
 	var tbody = document.getElementById("tablaUsuarios");
 	tbody.innerHTML = "";
@@ -28,8 +25,7 @@ function dibujarTablaUsuarios() {
 	}
 }
 
-// Función para borrar un usuario del array por su posición
-// La ponemos en window para que el onclick del HTML pueda encontrarla
+// Borrar un usuario del array por su posición
 window.borrarUsuario = function (posicion) {
 	appData.usuarios.splice(posicion, 1);
 	dibujarTablaUsuarios();

@@ -1,4 +1,4 @@
-// Archivo compartido con todos los datos de la aplicación
+// Todos los datos de la aplicación
 
 export var appData = {
 	usuarios: [

@@ -39,7 +39,7 @@ document.getElementById("botonPublicar").addEventListener("click", function () {
 	var descripcion = document.getElementById("inputDescripcion").value;
 	var tipo = document.getElementById("selectTipo").value;
 
-	// Comprobamos que el título no esté vacío
+	// Título no esté vacío
 	if (titulo === "") {
 		alert("El título no puede estar vacío.");
 		return;
