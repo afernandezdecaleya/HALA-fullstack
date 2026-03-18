@@ -1,35 +1,54 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HALA-JOBS | Dashboard</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .navbar-brand { font-weight: bold; letter-spacing: 1px; }
-        .card-oferta { border-left: 5px solid #0d6efd; }
-        .card-demanda { border-left: 5px solid #198754; }
-    </style>
-</head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand" href="#" id="linkHome">HALA-JOBS</a>
-            <div class="collapse navbar-collapse">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="#" id="linkGestion">Gestión Ofertas/Demandas</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#" id="linkUsuarios">Gestión Usuarios</a></li>
-                </ul>
-                <div class="d-flex align-items-center">
-                    <span id="userDisplay" class="text-light me-3 small">Invitado</span>
-                    <button class="btn btn-outline-light btn-sm" id="btnNavLogin">Login</button>
-                </div>
-            </div>
-        </div>
-    </nav>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>HALA-JOBS | Inicio</title>
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+		<link rel="stylesheet" href="styles.css" />
+	</head>
+	<body>
+		<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+			<div class="container">
+				<a class="navbar-brand" href="index.html">HALA-JOBS</a>
+				<div class="collapse navbar-collapse">
+					<ul class="navbar-nav me-auto">
+						<li class="nav-item">
+							<a class="nav-link active" href="index.html">Inicio</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" href="gestion-ofertas.html">Gestión Ofertas/Demandas</a>
+						</li>
+						<li class="nav-item">
+							<a class="nav-link" href="gestion-usuarios.html">Gestión Usuarios</a>
+						</li>
+					</ul>
+					<div class="d-flex align-items-center">
+						<span id="userDisplay" class="text-light me-3 small">Invitado</span>
+						<a href="login.html" class="btn btn-outline-light btn-sm">Login</a>
+					</div>
+				</div>
+			</div>
+		</nav>
 
-    <main id="app-container" class="container mt-5"></main>
+		<main class="container mt-5">
+			<div class="text-center mb-5">
+				<h1 class="display-4 fw-bold">HALA-JOBS</h1>
+				<p class="lead">Buscas trabajo o buscas a alguien para trabajar, aquí lo encontrarás.</p>
+			</div>
 
-    <script type="module" src="app.js"></script>
-</body>
+			<div class="row">
+				<div class="col-md-6">
+					<h3 class="text-primary text-center">Ofertas de empleo</h3>
+					<div id="listaOfertas"></div>
+				</div>
+				<div class="col-md-6">
+					<h3 class="text-success text-center">Demandas de empleo</h3>
+					<div id="listaDemandas"></div>
+				</div>
+			</div>
+		</main>
+
+		<script type="module" src="dashboard.js"></script>
+	</body>
 </html>
