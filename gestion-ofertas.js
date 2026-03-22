@@ -1,73 +1,110 @@
-// Lógica de la página de gestión de ofertas y demandas
-
 import { appData } from "./datos.js";
 
-// Comprobar si hay usuario logueado y mostrarlo en el navbar
-var emailUsuario = sessionStorage.getItem("usuarioLogueado");
-if (emailUsuario) {
-	document.getElementById("userDisplay").innerText = emailUsuario;
+const userDisplay = document.getElementById("userDisplay");
+const botonPublicar = document.getElementById("botonPublicar");
+const inputTitulo = document.getElementById("inputTitulo");
+const inputDescripcion = document.getElementById("inputDescripcion");
+const selectTipo = document.getElementById("selectTipo");
+const tablaPublicaciones = document.getElementById("tablaPublicaciones");
+
+// Leer el valor guardado en sesión
+const emailUsuario = sessionStorage.getItem("usuarioLogueado");
+
+// Buscar si ese email existe realmente en el array de usuarios
+const usuarioValido = appData.usuarios.find(
+	(usuario) => usuario.email === emailUsuario
+);
+
+// Definir si puede publicar o no
+const puedePublicar = !!usuarioValido;
+
+// Mostrar en navbar el usuario real o Invitado
+if (usuarioValido) {
+	userDisplay.textContent = usuarioValido.email;
+} else {
+	userDisplay.textContent = "Invitado";
 }
 
-// Función que dibuja la tabla con todas las publicaciones
-function dibujarTablaPublicaciones() {
-	var tbody = document.getElementById("tablaPublicaciones");
-	tbody.innerHTML = "";
+// Función para mostrar todas las publicaciones en la tabla
+function mostrarPublicaciones() {
+	tablaPublicaciones.innerHTML = "";
 
-	for (var i = 0; i < appData.publicaciones.length; i++) {
-		var publicacion = appData.publicaciones[i];
+	appData.publicaciones.forEach((publicacion) => {
+		const fila = document.createElement("tr");
 
-		var fila = "<tr>";
-		fila += "<td>" + publicacion.tipo.toUpperCase() + "</td>";
-		fila += "<td>" + publicacion.titulo + "</td>";
-		fila += "<td>" + publicacion.autor + "</td>";
-		fila += '<td><button class="btn btn-danger btn-sm" onclick="borrarPublicacion(' + i + ')">Borrar</button></td>';
-		fila += "</tr>";
+		const celdaTipo = document.createElement("td");
+		celdaTipo.textContent = publicacion.tipo.toUpperCase();
 
-		tbody.innerHTML += fila;
-	}
+		const celdaTitulo = document.createElement("td");
+		celdaTitulo.textContent = publicacion.titulo;
+
+		const celdaAutor = document.createElement("td");
+		celdaAutor.textContent = publicacion.autor;
+
+		const celdaAccion = document.createElement("td");
+		const botonBorrar = document.createElement("button");
+		botonBorrar.className = "btn btn-danger btn-sm";
+		botonBorrar.textContent = "Borrar";
+
+		botonBorrar.addEventListener("click", () => {
+			borrarPublicacion(publicacion.id);
+		});
+
+		celdaAccion.appendChild(botonBorrar);
+
+		fila.appendChild(celdaTipo);
+		fila.appendChild(celdaTitulo);
+		fila.appendChild(celdaAutor);
+		fila.appendChild(celdaAccion);
+
+		tablaPublicaciones.appendChild(fila);
+	});
 }
 
-// Función para borrar una publicación del array por su posición
-window.borrarPublicacion = function (posicion) {
-	appData.publicaciones.splice(posicion, 1);
-	dibujarTablaPublicaciones();
-};
+// Función para borrar una publicación por id
+function borrarPublicacion(id) {
+	appData.publicaciones = appData.publicaciones.filter(
+		(publicacion) => publicacion.id !== id
+	);
+
+	mostrarPublicaciones();
+}
 
 // Evento del botón publicar
-document.getElementById("botonPublicar").addEventListener("click", function () {
-	var titulo = document.getElementById("inputTitulo").value;
-	var descripcion = document.getElementById("inputDescripcion").value;
-	var tipo = document.getElementById("selectTipo").value;
+botonPublicar.addEventListener("click", function () {
+	const titulo = inputTitulo.value.trim();
+	const descripcion = inputDescripcion.value.trim();
+	const tipo = selectTipo.value;
 
-	// Título no esté vacío
+	// Escenario 1: invitado no puede publicar
+	if (!puedePublicar) {
+		alert("Debes iniciar sesión con un usuario válido para publicar ofertas o demandas.");
+		return;
+	}
+
+	// Validación del título
 	if (titulo === "") {
 		alert("El título no puede estar vacío.");
 		return;
 	}
 
-	// Cogemos el nombre del usuario logueado o ponemos Anónimo
-	var autor = "Anónimo";
-	if (emailUsuario) {
-		autor = emailUsuario;
-	}
-
-	// Creamos el objeto de la nueva publicación
-	var nuevaPublicacion = {
-		id: appData.publicaciones.length + 1,
+	// Crear publicación
+	const nuevaPublicacion = {
+		id: Date.now(),
 		tipo: tipo,
 		titulo: titulo,
 		desc: descripcion,
-		autor: autor,
+		autor: usuarioValido.email,
 	};
 
-	// Lo añadimos al array y actualizamos la tabla
+	// Guardar publicación y refrescar tabla
 	appData.publicaciones.push(nuevaPublicacion);
-	dibujarTablaPublicaciones();
+	mostrarPublicaciones();
 
-	// Limpiamos el formulario
-	document.getElementById("inputTitulo").value = "";
-	document.getElementById("inputDescripcion").value = "";
+	// Limpiar formulario
+	inputTitulo.value = "";
+	inputDescripcion.value = "";
 });
 
-// Dibujamos la tabla al cargar la página
-dibujarTablaPublicaciones();
+// Dibujar tabla al cargar la página
+mostrarPublicaciones();
