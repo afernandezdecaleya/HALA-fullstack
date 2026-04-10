@@ -1,168 +1,163 @@
-// Lógica de la página de login, registro y recuperación de contraseña
+// login.js — Lógica de login, registro y recuperación de contraseña
+// Usa IndexedDB a través del módulo almacenaje.js
 
-import { appData } from "./datos.js";
+import {
+	inicializarDB,
+	obtenerUsuarioPorEmail,
+	agregarUsuario,
+	actualizarPasswordUsuario,
+	loguearUsuario,
+	obtenerUsuarioActivo,
+} from "./almacenaje.js";
 
-// Comprobamos si ya hay un usuario logueado y lo mostramos en el navbar
-var emailGuardado = sessionStorage.getItem("usuarioLogueado");
-if (emailGuardado) {
-	document.getElementById("userDisplay").innerText = emailGuardado;
-}
+// ─────────────────────────────────────────────
+// SECCIONES
+// ─────────────────────────────────────────────
 
-// Guardamos las tres secciones del HTML en variables
-var seccionLogin = document.getElementById("seccionLogin");
-var seccionRegistro = document.getElementById("seccionRegistro");
-var seccionOlvido = document.getElementById("seccionOlvido");
+const seccionLogin = document.getElementById("seccionLogin");
+const seccionRegistro = document.getElementById("seccionRegistro");
+const seccionOlvido = document.getElementById("seccionOlvido");
 
-// Función para mostrar solo una sección y ocultar las demás
-function mostrarSoloSeccion(seccionAMostrar) {
+function mostrarSoloSeccion(seccion) {
 	seccionLogin.style.display = "none";
 	seccionRegistro.style.display = "none";
 	seccionOlvido.style.display = "none";
-
-	seccionAMostrar.style.display = "block";
+	seccion.style.display = "block";
 }
 
-// Al cargar la página mostramos el login por defecto
-mostrarSoloSeccion(seccionLogin);
+// ─────────────────────────────────────────────
+// MOSTRAR USUARIO ACTIVO EN NAVBAR
+// ─────────────────────────────────────────────
 
-// -----------------------------------------------
-// LÓGICA DEL LOGIN
-// -----------------------------------------------
-
-document.getElementById("botonIniciarSesion").addEventListener("click", function () {
-	var emailIntroducido = document.getElementById("inputEmail").value;
-	var passwordIntroducida = document.getElementById("inputPassword").value;
-	var mensajeError = document.getElementById("mensajeErrorLogin");
-
-	// Buscamos en el array si existe un usuario con ese email y contraseña
-	var usuarioEncontrado = null;
-
-	for (var i = 0; i < appData.usuarios.length; i++) {
-		var usuarioActual = appData.usuarios[i];
-
-		if (usuarioActual.email === emailIntroducido && usuarioActual.password === passwordIntroducida) {
-			usuarioEncontrado = usuarioActual;
-		}
+function mostrarUsuarioActivo() {
+	const email = obtenerUsuarioActivo();
+	const span = document.getElementById("usuarioActivo");
+	if (span) {
+		span.innerText = email ? email : "-no login-";
 	}
+}
 
-	if (usuarioEncontrado !== null) {
-		// Guardamos el email en sessionStorage para que el navbar lo muestre en otras páginas
-		sessionStorage.setItem("usuarioLogueado", usuarioEncontrado.email);
-		document.getElementById("userDisplay").innerText = usuarioEncontrado.email;
+// ─────────────────────────────────────────────
+// EVENTO DOMContentLoaded
+// ─────────────────────────────────────────────
+
+document.addEventListener("DOMContentLoaded", async function () {
+	await inicializarDB();
+
+	// Mostrar usuario activo en navbar al cargar la página
+	mostrarUsuarioActivo();
+
+	// Mostrar sección login por defecto
+	mostrarSoloSeccion(seccionLogin);
+
+	// ── BOTÓN INICIAR SESIÓN ──
+	document.getElementById("loginButton").addEventListener("click", async function (e) {
+		e.preventDefault();
+		const email = document.getElementById("inputEmail").value.trim();
+		const password = document.getElementById("inputPassword").value;
+		const mensajeError = document.getElementById("mensajeErrorLogin");
+
+		// almacenaje.loguearUsuario autentica y guarda en localStorage
+		const exito = await loguearUsuario(email, password);
+
+		if (exito) {
+			mostrarUsuarioActivo();
+			mensajeError.style.display = "none";
+			window.location.href = "index.html";
+		} else {
+			mensajeError.style.display = "block";
+		}
+	});
+
+	// ── ENLACE REGISTRO ──
+	document.getElementById("enlaceRegistro").addEventListener("click", function (e) {
+		e.preventDefault();
+		mostrarSoloSeccion(seccionRegistro);
+	});
+
+	// ── ENLACE OLVIDÉ CONTRASEÑA ──
+	document.getElementById("enlaceOlvidePassword").addEventListener("click", function (e) {
+		e.preventDefault();
+		mostrarSoloSeccion(seccionOlvido);
+	});
+
+	// ── BOTÓN REGISTRARSE ──
+	document.getElementById("botonRegistrarse").addEventListener("click", async function () {
+		const nombre = document.getElementById("inputNombre").value.trim();
+		const email = document.getElementById("inputEmailRegistro").value.trim();
+		const password = document.getElementById("inputPasswordRegistro").value;
+		const tipo = document.getElementById("selectTipo").value;
+		const mensajeError = document.getElementById("mensajeErrorRegistro");
+		const mensajeOk = document.getElementById("mensajeOkRegistro");
+
+		if (!nombre || !email || !password) {
+			mensajeError.innerText = "Por favor rellena todos los campos.";
+			mensajeError.style.display = "block";
+			mensajeOk.style.display = "none";
+			return;
+		}
+
+		const existe = await obtenerUsuarioPorEmail(email);
+		if (existe) {
+			mensajeError.innerText = "Ese email ya está registrado.";
+			mensajeError.style.display = "block";
+			mensajeOk.style.display = "none";
+			return;
+		}
+
+		const nuevoUsuario = {
+			nombre,
+			email,
+			password,
+			tipo,
+			fecha: new Date().toLocaleDateString("es-ES"),
+		};
+
+		await agregarUsuario(nuevoUsuario);
 		mensajeError.style.display = "none";
-		// Redirigimos al dashboard
-		window.location.href = "index.html";
-	} else {
-		mensajeError.style.display = "block";
-	}
-});
+		mensajeOk.style.display = "block";
 
-document.getElementById("enlaceRegistro").addEventListener("click", function (evento) {
-	evento.preventDefault();
-	mostrarSoloSeccion(seccionRegistro);
-});
+		document.getElementById("inputNombre").value = "";
+		document.getElementById("inputEmailRegistro").value = "";
+		document.getElementById("inputPasswordRegistro").value = "";
+	});
 
-document.getElementById("enlaceOlvidePassword").addEventListener("click", function (evento) {
-	evento.preventDefault();
-	mostrarSoloSeccion(seccionOlvido);
-});
+	// ── ENLACE VOLVER AL LOGIN (desde registro) ──
+	document.getElementById("enlaceVolverLogin").addEventListener("click", function (e) {
+		e.preventDefault();
+		mostrarSoloSeccion(seccionLogin);
+	});
 
-// -----------------------------------------------
-// LÓGICA DEL REGISTRO
-// -----------------------------------------------
+	// ── BOTÓN RESTABLECER CONTRASEÑA ──
+	document.getElementById("botonRestablecer").addEventListener("click", async function () {
+		const email = document.getElementById("inputEmailOlvido").value.trim();
+		const passwordNueva = document.getElementById("inputPasswordNueva").value;
+		const mensajeError = document.getElementById("mensajeErrorOlvido");
+		const mensajeOk = document.getElementById("mensajeOkOlvido");
 
-document.getElementById("botonRegistrarse").addEventListener("click", function () {
-	var nombre = document.getElementById("inputNombre").value;
-	var email = document.getElementById("inputEmailRegistro").value;
-	var password = document.getElementById("inputPasswordRegistro").value;
-	var tipo = document.getElementById("selectTipo").value;
-	var mensajeError = document.getElementById("mensajeErrorRegistro");
-	var mensajeOk = document.getElementById("mensajeOkRegistro");
-
-	// Comprobamos que no hay campos vacíos
-	if (nombre === "" || email === "" || password === "") {
-		mensajeError.innerText = "Por favor rellena todos los campos.";
-		mensajeError.style.display = "block";
-		return;
-	}
-
-	// Comprobamos que el email no está ya registrado
-	var emailYaExiste = false;
-
-	for (var i = 0; i < appData.usuarios.length; i++) {
-		if (appData.usuarios[i].email === email) {
-			emailYaExiste = true;
+		if (!email || !passwordNueva) {
+			mensajeError.innerText = "Por favor rellena todos los campos.";
+			mensajeError.style.display = "block";
+			mensajeOk.style.display = "none";
+			return;
 		}
-	}
 
-	if (emailYaExiste === true) {
-		mensajeError.innerText = "Ese email ya está registrado.";
-		mensajeError.style.display = "block";
-		return;
-	}
-
-	// Creamos el objeto con los datos del nuevo usuario
-	var nuevoUsuario = {
-		id: appData.usuarios.length + 1,
-		nombre: nombre,
-		email: email,
-		password: password,
-		tipo: tipo,
-		fecha: new Date().toLocaleDateString("es-ES"),
-	};
-
-	// Lo añadimos al array de usuarios
-	appData.usuarios.push(nuevoUsuario);
-
-	mensajeError.style.display = "none";
-	mensajeOk.style.display = "block";
-});
-
-document.getElementById("enlaceVolverLogin").addEventListener("click", function (evento) {
-	evento.preventDefault();
-	mostrarSoloSeccion(seccionLogin);
-});
-
-// -----------------------------------------------
-// LÓGICA DE OLVIDÉ CONTRASEÑA
-// -----------------------------------------------
-
-document.getElementById("botonRestablecer").addEventListener("click", function () {
-	var email = document.getElementById("inputEmailOlvido").value;
-	var passwordNueva = document.getElementById("inputPasswordNueva").value;
-	var mensajeError = document.getElementById("mensajeErrorOlvido");
-	var mensajeOk = document.getElementById("mensajeOkOlvido");
-
-	// Comprobamos que no hay campos vacíos
-	if (email === "" || passwordNueva === "") {
-		mensajeError.innerText = "Por favor rellena todos los campos.";
-		mensajeError.style.display = "block";
-		return;
-	}
-
-	// Buscamos el usuario por email
-	var usuarioEncontrado = null;
-
-	for (var i = 0; i < appData.usuarios.length; i++) {
-		if (appData.usuarios[i].email === email) {
-			usuarioEncontrado = appData.usuarios[i];
+		try {
+			await actualizarPasswordUsuario(email, passwordNueva);
+			mensajeError.style.display = "none";
+			mensajeOk.style.display = "block";
+			document.getElementById("inputEmailOlvido").value = "";
+			document.getElementById("inputPasswordNueva").value = "";
+		} catch {
+			mensajeError.innerText = "No existe ningún usuario con ese email.";
+			mensajeError.style.display = "block";
+			mensajeOk.style.display = "none";
 		}
-	}
+	});
 
-	if (usuarioEncontrado === null) {
-		mensajeError.innerText = "No existe ningún usuario con ese email.";
-		mensajeError.style.display = "block";
-		return;
-	}
-
-	// Actualizamos la contraseña del usuario en el array
-	usuarioEncontrado.password = passwordNueva;
-
-	mensajeError.style.display = "none";
-	mensajeOk.style.display = "block";
-});
-
-document.getElementById("enlaceVolverLoginOlvido").addEventListener("click", function (evento) {
-	evento.preventDefault();
-	mostrarSoloSeccion(seccionLogin);
+	// ── ENLACE VOLVER AL LOGIN (desde olvido) ──
+	document.getElementById("enlaceVolverLoginOlvido").addEventListener("click", function (e) {
+		e.preventDefault();
+		mostrarSoloSeccion(seccionLogin);
+	});
 });

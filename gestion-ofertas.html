@@ -10,45 +10,49 @@
 	<body>
 		<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
 			<div class="container">
-				<!-- Hemos definido un boton o enlace de navegación rápida a la página principal desde el logo HALA-JOBS-->
 				<a class="navbar-brand" href="index.html">HALA-JOBS</a>
 				<div class="collapse navbar-collapse">
 					<ul class="navbar-nav me-auto">
-						<li class="nav-item">
-							<a class="nav-link" href="index.html">Inicio</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link active" href="gestion-ofertas.html">Gestión Ofertas/Demandas</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link" href="gestion-usuarios.html">Gestión Usuarios</a>
-						</li>
+						<li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+						<li class="nav-item"><a class="nav-link active" href="gestion-ofertas.html">Gestión Ofertas/Demandas</a></li>
+						<li class="nav-item"><a class="nav-link" href="gestion-usuarios.html">Gestión Usuarios</a></li>
 					</ul>
 					<div class="d-flex align-items-center">
-						<span id="userDisplay" class="text-light me-3 small">Invitado</span>
+						<span id="usuarioActivo" class="text-light me-3 small">-no login-</span>
 						<a href="login.html" class="btn btn-outline-light btn-sm">Login</a>
 					</div>
 				</div>
 			</div>
 		</nav>
 
-		<main class="container mt-5 contenido-principal">
+		<main class="container mt-5">
 			<h1>Gestión de ofertas y demandas</h1>
 
-			<div class="row mt-4 seccion-publicaciones">
-				<!-- Formulario para añadir nueva oferta o demanda -->
-				<div class="col-md-5 panel-formulario">
-					<div class="card p-3 shadow-sm tarjeta-formulario">
-						<h5 class="mb-3 grupo-selector">Nueva publicación</h5>
-						<div class="mb-2 grupo-campo">
+			<div class="row mt-4">
+				<!-- Formulario -->
+				<div class="col-md-4">
+					<div class="card p-3 shadow-sm">
+						<h5 class="mb-3">Nueva publicación</h5>
+						<p id="mensajeError" class="text-danger" style="display: none;"></p>
+						<div class="mb-2">
 							<label class="form-label">Título</label>
 							<input type="text" id="inputTitulo" class="form-control" placeholder="Título de la oferta o demanda" />
 						</div>
-						<div class="mb-2 grupo-campo">
-							<label class="form-label">Descripción</label>
-							<textarea id="inputDescripcion" class="form-control" placeholder="Descripción"></textarea>
+						<!-- Campo Email requerido por el enunciado -->
+						<div class="mb-2">
+							<label class="form-label">Email de contacto</label>
+							<input type="email" id="inputEmail" class="form-control" placeholder="correo@ejemplo.com" />
 						</div>
-						<div class="mb-3 grupo-selector">
+						<!-- Campo Fecha requerido por el enunciado (editable por el usuario) -->
+						<div class="mb-2">
+							<label class="form-label">Fecha</label>
+							<input type="date" id="inputFecha" class="form-control" />
+						</div>
+						<div class="mb-2">
+							<label class="form-label">Descripción</label>
+							<textarea id="inputDescripcion" class="form-control" rows="3" placeholder="Descripción de la oferta o demanda"></textarea>
+						</div>
+						<div class="mb-3">
 							<label class="form-label">Tipo</label>
 							<select id="selectTipo" class="form-select">
 								<option value="oferta">Oferta</option>
@@ -57,22 +61,32 @@
 						</div>
 						<button type="button" id="botonPublicar" class="btn btn-dark w-100">Publicar</button>
 					</div>
+
+					<!-- Gráfico Canvas nativo HTML5 (requerido por el enunciado) -->
+					<div class="card p-3 shadow-sm mt-3">
+						<h6 class="mb-2">Estadísticas de publicaciones</h6>
+						<canvas id="graficoPublicaciones" width="300" height="200" style="width:100%;"></canvas>
+					</div>
 				</div>
 
-				<!-- Tabla con todas las publicaciones -->
-				<div class="col-md-7 panel-tabla">
-					<h5 class="mb-3 grupo-selector">Todas las publicaciones</h5>
-					<table class="table table-bordered bg-white">
-						<thead class="table-dark">
-							<tr>
-								<th scope="col">Tipo</th>
-								<th scope="col">Título</th>
-								<th scope="col">Autor</th>
-								<th scope="col">Acción</th>
-							</tr>
-						</thead>
-						<tbody id="tablaPublicaciones"></tbody>
-					</table>
+				<!-- Tabla de publicaciones con todas las columnas del enunciado -->
+				<div class="col-md-8">
+					<h5 class="mb-3">Todas las publicaciones</h5>
+					<div class="table-responsive">
+						<table class="table table-bordered bg-white">
+							<thead class="table-dark">
+								<tr>
+									<th>Título</th>
+									<th>Email</th>
+									<th>Fecha</th>
+									<th>Descripción</th>
+									<th>Tipo</th>
+									<th>Acciones</th>
+								</tr>
+							</thead>
+							<tbody id="tablaPublicaciones"></tbody>
+						</table>
+					</div>
 				</div>
 			</div>
 		</main>

@@ -13,18 +13,13 @@
 				<a class="navbar-brand" href="index.html">HALA-JOBS</a>
 				<div class="collapse navbar-collapse">
 					<ul class="navbar-nav me-auto">
-						<li class="nav-item">
-							<a class="nav-link" href="index.html">Inicio</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link" href="gestion-ofertas.html">Gestión Ofertas/Demandas</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link" href="gestion-usuarios.html">Gestión Usuarios</a>
-						</li>
+						<li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+						<li class="nav-item"><a class="nav-link" href="gestion-ofertas.html">Gestión Ofertas/Demandas</a></li>
+						<li class="nav-item"><a class="nav-link" href="gestion-usuarios.html">Gestión Usuarios</a></li>
 					</ul>
 					<div class="d-flex align-items-center">
-						<span id="userDisplay" class="text-light me-3 small">Invitado</span>
+						<!-- id="usuarioActivo" es el requerido por el enunciado -->
+						<span id="usuarioActivo" class="text-light me-3 small">-no login-</span>
 						<a href="login.html" class="btn btn-outline-light btn-sm">Login</a>
 					</div>
 				</div>
@@ -41,9 +36,9 @@
 								<h4 class="mb-0">INICIO DE SESIÓN</h4>
 							</div>
 							<div class="card-body p-4">
-								<p id="mensajeErrorLogin" class="text-danger" style="display: none">Usuario o contraseña incorrectos.</p>
+								<p id="mensajeErrorLogin" class="text-danger" style="display: none;">Usuario o contraseña incorrectos.</p>
 								<div class="mb-3">
-									<label class="form-label">Usuario</label>
+									<label class="form-label">Usuario (email)</label>
 									<input type="email" id="inputEmail" class="form-control" placeholder="ejemplo@test.com" />
 								</div>
 								<div class="mb-4">
@@ -52,7 +47,8 @@
 								</div>
 								<div class="d-flex justify-content-between align-items-center">
 									<a href="#" id="enlaceRegistro" class="small text-muted">Registrarse</a>
-									<button id="botonIniciarSesion" class="btn btn-login">Iniciar sesión</button>
+									<!-- id="loginButton" es el requerido por el enunciado -->
+									<button id="loginButton" class="btn btn-login">Iniciar sesión</button>
 								</div>
 							</div>
 							<div class="card-footer text-end">
@@ -64,7 +60,7 @@
 			</div>
 
 			<!-- SECCIÓN REGISTRO -->
-			<div id="seccionRegistro" style="display: none">
+			<div id="seccionRegistro" style="display: none;">
 				<div class="row justify-content-center mt-4">
 					<div class="col-md-5">
 						<div class="card shadow">
@@ -72,8 +68,8 @@
 								<h4 class="mb-0">REGISTRO</h4>
 							</div>
 							<div class="card-body p-4">
-								<p id="mensajeErrorRegistro" class="text-danger" style="display: none"></p>
-								<p id="mensajeOkRegistro" class="text-success" style="display: none">Usuario registrado correctamente.</p>
+								<p id="mensajeErrorRegistro" class="text-danger" style="display: none;"></p>
+								<p id="mensajeOkRegistro" class="text-success" style="display: none;">Usuario registrado correctamente.</p>
 								<div class="mb-3">
 									<label class="form-label">Nombre</label>
 									<input type="text" id="inputNombre" class="form-control" />
@@ -104,7 +100,7 @@
 			</div>
 
 			<!-- SECCIÓN OLVIDÉ CONTRASEÑA -->
-			<div id="seccionOlvido" style="display: none">
+			<div id="seccionOlvido" style="display: none;">
 				<div class="row justify-content-center mt-4">
 					<div class="col-md-5">
 						<div class="card shadow">
@@ -112,8 +108,8 @@
 								<h4 class="mb-0">RESTABLECER CONTRASEÑA</h4>
 							</div>
 							<div class="card-body p-4">
-								<p id="mensajeErrorOlvido" class="text-danger" style="display: none"></p>
-								<p id="mensajeOkOlvido" class="text-success" style="display: none">Contraseña actualizada correctamente.</p>
+								<p id="mensajeErrorOlvido" class="text-danger" style="display: none;"></p>
+								<p id="mensajeOkOlvido" class="text-success" style="display: none;">Contraseña actualizada correctamente.</p>
 								<div class="mb-3">
 									<label class="form-label">Email</label>
 									<input type="email" id="inputEmailOlvido" class="form-control" />

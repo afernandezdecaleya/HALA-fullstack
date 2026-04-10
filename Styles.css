@@ -1,20 +1,47 @@
-/* ---- Navbar ---- */
+/* ── Navbar ── */
 .navbar-brand {
 	font-weight: bold;
 	letter-spacing: 1px;
 }
 
-/* ---- Cards del dashboard ---- */
-/* Las ofertas tienen borde azul y las demandas verde */
+/* ── Cards del dashboard ── */
 .card-oferta {
 	border-left: 5px solid #0d6efd;
+	cursor: grab;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .card-demanda {
 	border-left: 5px solid #198754;
+	cursor: grab;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* ---- Login, Registro y Restablecer contraseña ---- */
+.card-oferta:hover,
+.card-demanda:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* ── Drag & Drop ── */
+.dragging {
+	opacity: 0.4;
+	cursor: grabbing;
+}
+
+.drag-over {
+	background: rgba(13, 110, 253, 0.07) !important;
+	border-color: #0d6efd !important;
+	outline: 2px dashed #0d6efd;
+	outline-offset: -2px;
+}
+
+#zonaSeleccion.drag-over {
+	background: rgba(255, 193, 7, 0.12) !important;
+	outline-color: #ffc107;
+}
+
+/* ── Login, Registro y Restablecer contraseña ── */
 .login-header {
 	background-color: #9fa8da;
 	color: #1a237e;
@@ -29,4 +56,10 @@
 .btn-login:hover {
 	background-color: #7986cb;
 	color: #fff;
+}
+
+/* ── Canvas ── */
+#graficoPublicaciones {
+	border-radius: 6px;
+	display: block;
 }

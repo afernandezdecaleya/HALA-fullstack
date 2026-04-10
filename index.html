@@ -13,18 +13,12 @@
 				<a class="navbar-brand" href="index.html">HALA-JOBS</a>
 				<div class="collapse navbar-collapse">
 					<ul class="navbar-nav me-auto">
-						<li class="nav-item">
-							<a class="nav-link active" href="index.html">Inicio</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link" href="gestion-ofertas.html">Gestión Ofertas/Demandas</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link" href="gestion-usuarios.html">Gestión Usuarios</a>
-						</li>
+						<li class="nav-item"><a class="nav-link active" href="index.html">Inicio</a></li>
+						<li class="nav-item"><a class="nav-link" href="gestion-ofertas.html">Gestión Ofertas/Demandas</a></li>
+						<li class="nav-item"><a class="nav-link" href="gestion-usuarios.html">Gestión Usuarios</a></li>
 					</ul>
 					<div class="d-flex align-items-center">
-						<span id="userDisplay" class="text-light me-3 small">Invitado</span>
+						<span id="usuarioActivo" class="text-light me-3 small">-no login-</span>
 						<a href="login.html" class="btn btn-outline-light btn-sm">Login</a>
 					</div>
 				</div>
@@ -32,19 +26,42 @@
 		</nav>
 
 		<main class="container mt-5">
-			<div class="text-center mb-5">
-				<h1 class="display-4 fw-bold">HALA-JOBS</h1>
-				<p class="lead">Buscas trabajo o buscas a alguien para trabajar, aquí lo encontrarás.</p>
+			<div class="text-center mb-4">
+				<!-- Título del dashboard requerido por el enunciado -->
+				<h1 class="display-5 fw-bold">Dashboard de empleo sobre ofertas y demandas</h1>
+				<p class="text-muted">Buscas trabajo o buscas a alguien para trabajar, aquí lo encontrarás.</p>
+
+				<!-- Botones de filtro (opcionales según enunciado) -->
+				<div class="btn-group mt-2" role="group">
+					<button id="filtroTodos" class="btn btn-outline-secondary btn-sm active">Todos</button>
+					<button id="filtroOfertas" class="btn btn-outline-primary btn-sm">Ofertas</button>
+					<button id="filtroDemandas" class="btn btn-outline-success btn-sm">Demandas</button>
+				</div>
 			</div>
 
 			<div class="row">
-				<div class="col-md-6">
-					<h3 class="text-primary text-center">Ofertas de empleo</h3>
-					<div id="listaOfertas"></div>
+				<!-- Contenedor tarjetas de ofertas (arrastrables) -->
+				<div class="col-md-5">
+					<h3 class="text-primary text-center mb-3">Ofertas de empleo</h3>
+					<div id="listaOfertas" style="min-height: 120px;"></div>
 				</div>
-				<div class="col-md-6">
-					<h3 class="text-success text-center">Demandas de empleo</h3>
-					<div id="listaDemandas"></div>
+
+				<!-- Contenedor de Selección — destino del drag & drop -->
+				<div class="col-md-2 d-flex flex-column align-items-center">
+					<h6 class="text-center text-muted mb-3">Selección</h6>
+					<div
+						id="zonaSeleccion"
+						class="w-100 text-center text-muted small rounded p-2"
+						style="min-height: 200px; border: 2px dashed #ced4da; background: #f8f9fa;"
+					>
+						Arrastra aquí
+					</div>
+				</div>
+
+				<!-- Contenedor tarjetas de demandas (arrastrables) -->
+				<div class="col-md-5">
+					<h3 class="text-success text-center mb-3">Demandas de empleo</h3>
+					<div id="listaDemandas" style="min-height: 120px;"></div>
 				</div>
 			</div>
 		</main>

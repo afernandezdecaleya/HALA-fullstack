@@ -1,41 +1,141 @@
-// Lógica de la página principal - muestra ofertas y demandas
+// dashboard.js — Panel principal: tarjetas de ofertas/demandas con drag & drop
+// Usa IndexedDB a través del módulo almacenaje.js
 
-import { appData } from "./datos.js";
+import {
+	inicializarDB,
+	obtenerTodasPublicaciones,
+	obtenerUsuarioActivo,
+} from "./almacenaje.js";
 
-// Comprobar si hay usuario logueado y mostrarlo en el navbar
-var emailUsuario = sessionStorage.getItem("usuarioLogueado");
-if (emailUsuario) {
-	document.getElementById("userDisplay").innerText = emailUsuario;
+// ─────────────────────────────────────────────
+// EVENTO DOMContentLoaded
+// ─────────────────────────────────────────────
+
+document.addEventListener("DOMContentLoaded", async function () {
+	await inicializarDB();
+
+	// Mostrar usuario activo en navbar
+	const email = obtenerUsuarioActivo();
+	document.getElementById("usuarioActivo").innerText = email ? email : "-no login-";
+
+	// Cargar publicaciones
+	const publicaciones = await obtenerTodasPublicaciones();
+	mostrarPublicaciones(publicaciones);
+
+	// Activar zona de selección como drop zone
+	activarDropZone(document.getElementById("zonaSeleccion"));
+
+	// Botones de filtro
+	document.getElementById("filtroTodos").addEventListener("click", async () => {
+		const pubs = await obtenerTodasPublicaciones();
+		mostrarPublicaciones(pubs);
+		setFiltroActivo("filtroTodos");
+	});
+
+	document.getElementById("filtroOfertas").addEventListener("click", async () => {
+		const pubs = await obtenerTodasPublicaciones();
+		mostrarPublicaciones(pubs.filter((p) => p.tipo === "oferta"));
+		setFiltroActivo("filtroOfertas");
+	});
+
+	document.getElementById("filtroDemandas").addEventListener("click", async () => {
+		const pubs = await obtenerTodasPublicaciones();
+		mostrarPublicaciones(pubs.filter((p) => p.tipo === "demanda"));
+		setFiltroActivo("filtroDemandas");
+	});
+});
+
+// ─────────────────────────────────────────────
+// RENDER DE TARJETAS
+// ─────────────────────────────────────────────
+
+function mostrarPublicaciones(publicaciones) {
+	const contenedorOfertas = document.getElementById("listaOfertas");
+	const contenedorDemandas = document.getElementById("listaDemandas");
+
+	contenedorOfertas.innerHTML = "";
+	contenedorDemandas.innerHTML = "";
+
+	publicaciones.forEach((pub) => {
+		const tarjeta = crearTarjeta(pub);
+		if (pub.tipo === "oferta") {
+			contenedorOfertas.appendChild(tarjeta);
+		} else {
+			contenedorDemandas.appendChild(tarjeta);
+		}
+	});
+
+	// Activar drag & drop en las dos columnas
+	activarDropZone(contenedorOfertas);
+	activarDropZone(contenedorDemandas);
 }
 
-// Obtenemos los contenedores donde vamos a poner las tarjetas
-var contenedorOfertas = document.getElementById("listaOfertas");
-var contenedorDemandas = document.getElementById("listaDemandas");
+function crearTarjeta(pub) {
+	const div = document.createElement("div");
+	div.className = `card mb-3 shadow-sm ${pub.tipo === "oferta" ? "card-oferta" : "card-demanda"}`;
+	div.setAttribute("draggable", "true");
+	div.dataset.id = pub.id;
 
-// Recorremos todas las publicaciones y las mostramos en su columna
-for (var i = 0; i < appData.publicaciones.length; i++) {
-	var publicacion = appData.publicaciones[i];
+	div.innerHTML = `
+		<div class="card-body">
+			<h5 class="mb-1">${pub.titulo}</h5>
+			<p class="small text-muted mb-1">${pub.desc}</p>
+			<strong class="small">— ${pub.autor}</strong>
+		</div>
+	`;
 
-	// Creamos el HTML de la tarjeta
-	var tarjeta = '<div class="card mb-3 shadow-sm ';
+	div.addEventListener("dragstart", onDragStart);
+	div.addEventListener("dragend", onDragEnd);
 
-	if (publicacion.tipo === "oferta") {
-		tarjeta += 'card-oferta">';
-	} else {
-		tarjeta += 'card-demanda">';
-	}
+	return div;
+}
 
-	tarjeta += '<div class="card-body">';
-	tarjeta += '<h5 class="mb-1">' + publicacion.titulo + "</h5>";
-	tarjeta += '<p class="small text-muted mb-1">' + publicacion.desc + "</p>";
-	tarjeta += '<strong class="small">- ' + publicacion.autor + "</strong>";
-	tarjeta += "</div>";
-	tarjeta += "</div>";
+// ─────────────────────────────────────────────
+// DRAG & DROP
+// ─────────────────────────────────────────────
 
-	// La ponemos en la columna que corresponde
-	if (publicacion.tipo === "oferta") {
-		contenedorOfertas.innerHTML += tarjeta;
-	} else {
-		contenedorDemandas.innerHTML += tarjeta;
-	}
+let elementoArrastrado = null;
+
+function onDragStart(e) {
+	elementoArrastrado = this;
+	this.classList.add("dragging");
+	e.dataTransfer.effectAllowed = "move";
+	e.dataTransfer.setData("text/plain", this.dataset.id);
+}
+
+function onDragEnd() {
+	this.classList.remove("dragging");
+	elementoArrastrado = null;
+	document.querySelectorAll(".drag-over").forEach((z) => z.classList.remove("drag-over"));
+}
+
+function activarDropZone(zona) {
+	zona.addEventListener("dragover", function (e) {
+		e.preventDefault();
+		e.dataTransfer.dropEffect = "move";
+		this.classList.add("drag-over");
+	});
+
+	zona.addEventListener("dragleave", function () {
+		this.classList.remove("drag-over");
+	});
+
+	zona.addEventListener("drop", function (e) {
+		e.preventDefault();
+		this.classList.remove("drag-over");
+		if (elementoArrastrado && elementoArrastrado.parentNode !== this) {
+			this.appendChild(elementoArrastrado);
+		}
+	});
+}
+
+// ─────────────────────────────────────────────
+// FILTROS
+// ─────────────────────────────────────────────
+
+function setFiltroActivo(id) {
+	["filtroTodos", "filtroOfertas", "filtroDemandas"].forEach((btnId) => {
+		document.getElementById(btnId)?.classList.remove("active");
+	});
+	document.getElementById(id)?.classList.add("active");
 }

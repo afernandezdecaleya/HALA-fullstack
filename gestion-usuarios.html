@@ -13,18 +13,12 @@
 				<a class="navbar-brand" href="index.html">HALA-JOBS</a>
 				<div class="collapse navbar-collapse">
 					<ul class="navbar-nav me-auto">
-						<li class="nav-item">
-							<a class="nav-link" href="index.html">Inicio</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link" href="gestion-ofertas.html">Gestión Ofertas/Demandas</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link active" href="gestion-usuarios.html">Gestión Usuarios</a>
-						</li>
+						<li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+						<li class="nav-item"><a class="nav-link" href="gestion-ofertas.html">Gestión Ofertas/Demandas</a></li>
+						<li class="nav-item"><a class="nav-link active" href="gestion-usuarios.html">Gestión Usuarios</a></li>
 					</ul>
 					<div class="d-flex align-items-center">
-						<span id="userDisplay" class="text-light me-3 small">Invitado</span>
+						<span id="usuarioActivo" class="text-light me-3 small">-no login-</span>
 						<a href="login.html" class="btn btn-outline-light btn-sm">Login</a>
 					</div>
 				</div>
@@ -35,8 +29,8 @@
 			<h2>Gestión de usuarios</h2>
 
 			<div class="row mt-4">
-				<!-- Formulario para añadir nuevo usuario -->
-				<div class="col-md-5">
+				<!-- Formulario de alta -->
+				<div class="col-md-4">
 					<div class="card p-3 shadow-sm">
 						<h5 class="mb-3">Nuevo usuario</h5>
 						<div class="mb-2">
@@ -58,27 +52,30 @@
 								<option value="Demandante">Demandante</option>
 							</select>
 						</div>
-						<p id="mensajeErrorUsuario" class="text-danger" style="display: none"></p>
-						<p id="mensajeOkUsuario" class="text-success" style="display: none">Usuario añadido correctamente.</p>
+						<p id="mensajeErrorUsuario" class="text-danger" style="display: none;"></p>
+						<p id="mensajeOkUsuario" class="text-success" style="display: none;">Usuario añadido correctamente.</p>
 						<button id="botonAnadirUsuario" class="btn btn-dark w-100">Añadir usuario</button>
 					</div>
 				</div>
 
-				<!-- Tabla con todos los usuarios -->
-				<div class="col-md-7">
+				<!-- Tabla con todos los usuarios — columnas: Nombre, Email, Contraseña, Tipo, Fecha, Acciones -->
+				<div class="col-md-8">
 					<h5 class="mb-3">Usuarios registrados</h5>
-					<table class="table table-bordered bg-white">
-						<thead class="table-dark">
-							<tr>
-								<th>Nombre</th>
-								<th>Email</th>
-								<th>Tipo</th>
-								<th>Fecha</th>
-								<th>Acción</th>
-							</tr>
-						</thead>
-						<tbody id="tablaUsuarios"></tbody>
-					</table>
+					<div class="table-responsive">
+						<table class="table table-bordered bg-white">
+							<thead class="table-dark">
+								<tr>
+									<th>Nombre</th>
+									<th>Email</th>
+									<th>Contraseña</th>
+									<th>Tipo</th>
+									<th>Fecha</th>
+									<th>Acción</th>
+								</tr>
+							</thead>
+							<tbody id="tablaUsuarios"></tbody>
+						</table>
+					</div>
 				</div>
 			</div>
 		</main>
