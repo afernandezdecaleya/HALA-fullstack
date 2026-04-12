@@ -5,7 +5,13 @@ import {
 	inicializarDB,
 	obtenerTodasPublicaciones,
 	obtenerUsuarioActivo,
+	obtenerSeleccionados,
+	agregarSeleccionado,
+	quitarSeleccionado,
 } from "./almacenaje.js";
+
+let elementoArrastrado = null;
+let filtroActual = "todos";
 
 // ─────────────────────────────────────────────
 // EVENTO DOMContentLoaded
@@ -18,30 +24,31 @@ document.addEventListener("DOMContentLoaded", async function () {
 	const email = obtenerUsuarioActivo();
 	document.getElementById("usuarioActivo").innerText = email ? email : "-no login-";
 
-	// Cargar publicaciones
-	const publicaciones = await obtenerTodasPublicaciones();
-	mostrarPublicaciones(publicaciones);
-
-	// Activar zona de selección como drop zone
+	// Configurar zonas de drop una sola vez
+	activarDropZone(document.getElementById("listaOfertas"));
+	activarDropZone(document.getElementById("listaDemandas"));
 	activarDropZone(document.getElementById("zonaSeleccion"));
+
+	// Renderizar tarjetas iniciales
+	await renderizarDashboard();
 
 	// Botones de filtro
 	document.getElementById("filtroTodos").addEventListener("click", async () => {
-		const pubs = await obtenerTodasPublicaciones();
-		mostrarPublicaciones(pubs);
+		filtroActual = "todos";
 		setFiltroActivo("filtroTodos");
+		await renderizarDashboard();
 	});
 
 	document.getElementById("filtroOfertas").addEventListener("click", async () => {
-		const pubs = await obtenerTodasPublicaciones();
-		mostrarPublicaciones(pubs.filter((p) => p.tipo === "oferta"));
+		filtroActual = "oferta";
 		setFiltroActivo("filtroOfertas");
+		await renderizarDashboard();
 	});
 
 	document.getElementById("filtroDemandas").addEventListener("click", async () => {
-		const pubs = await obtenerTodasPublicaciones();
-		mostrarPublicaciones(pubs.filter((p) => p.tipo === "demanda"));
+		filtroActual = "demanda";
 		setFiltroActivo("filtroDemandas");
+		await renderizarDashboard();
 	});
 });
 
@@ -49,32 +56,46 @@ document.addEventListener("DOMContentLoaded", async function () {
 // RENDER DE TARJETAS
 // ─────────────────────────────────────────────
 
-function mostrarPublicaciones(publicaciones) {
+async function renderizarDashboard() {
+	const todasPubs = await obtenerTodasPublicaciones();
+	const seleccionadosIds = await obtenerSeleccionados();
+
 	const contenedorOfertas = document.getElementById("listaOfertas");
 	const contenedorDemandas = document.getElementById("listaDemandas");
+	const zonaSeleccion = document.getElementById("zonaSeleccion");
 
 	contenedorOfertas.innerHTML = "";
 	contenedorDemandas.innerHTML = "";
+	zonaSeleccion.innerHTML = "";
 
-	publicaciones.forEach((pub) => {
+	todasPubs.forEach((pub) => {
 		const tarjeta = crearTarjeta(pub);
+
+		// Si estaba seleccionado, va a la zona de selección independientemente del filtro
+		if (seleccionadosIds.includes(pub.id)) {
+			zonaSeleccion.appendChild(tarjeta);
+			return;
+		}
+
+		// Aplicar filtro a las columnas principales
+		if (filtroActual !== "todos" && pub.tipo !== filtroActual) return;
+
 		if (pub.tipo === "oferta") {
 			contenedorOfertas.appendChild(tarjeta);
 		} else {
 			contenedorDemandas.appendChild(tarjeta);
 		}
 	});
-
 	// Activar drag & drop en las dos columnas
-	activarDropZone(contenedorOfertas);
-	activarDropZone(contenedorDemandas);
+	// activarDropZone(contenedorOfertas);
+	// activarDropZone(contenedorDemandas);
 }
 
 function crearTarjeta(pub) {
 	const div = document.createElement("div");
 	div.className = `card mb-3 shadow-sm ${pub.tipo === "oferta" ? "card-oferta" : "card-demanda"}`;
 	div.setAttribute("draggable", "true");
-	div.dataset.id = pub.id;
+	div.dataset.id = String(pub.id);
 
 	div.innerHTML = `
 		<div class="card-body">
@@ -93,8 +114,7 @@ function crearTarjeta(pub) {
 // ─────────────────────────────────────────────
 // DRAG & DROP
 // ─────────────────────────────────────────────
-
-let elementoArrastrado = null;
+// let elementoArrastrado = null;
 
 function onDragStart(e) {
 	elementoArrastrado = this;
@@ -120,11 +140,20 @@ function activarDropZone(zona) {
 		this.classList.remove("drag-over");
 	});
 
-	zona.addEventListener("drop", function (e) {
+	zona.addEventListener("drop", async function (e) {
 		e.preventDefault();
 		this.classList.remove("drag-over");
+
 		if (elementoArrastrado && elementoArrastrado.parentNode !== this) {
+			const id = parseInt(elementoArrastrado.dataset.id);
 			this.appendChild(elementoArrastrado);
+
+			// Persistir selección en IndexedDB
+			if (this.id === "zonaSeleccion") {
+				await agregarSeleccionado(id);
+			} else {
+				await quitarSeleccionado(id);
+			}
 		}
 	});
 }

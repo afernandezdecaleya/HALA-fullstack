@@ -1,10 +1,14 @@
-// almacenaje.js — Módulo central de persistencia con IndexedDB
-// Todas las operaciones CRUD de la aplicación pasan por aquí
+// almacenaje.js — Módulo central de persistencia
+// Usuarios → localStorage (WebStorage)
+// Publicaciones y Seleccionados → IndexedDB
 
 const DB_NAME = "halajobs_db";
-const DB_VERSION = 1;
-const STORE_USUARIOS = "usuarios";
+const DB_VERSION = 2;
 const STORE_PUBLICACIONES = "publicaciones";
+const STORE_SELECCIONADOS = "seleccionados";
+
+// Clave de WebStorage para usuarios
+const LS_USUARIOS = "halajobs_usuarios";
 
 // Datos iniciales (seed)
 const USUARIOS_INICIALES = [
@@ -13,14 +17,46 @@ const USUARIOS_INICIALES = [
 ];
 
 const PUBLICACIONES_INICIALES = [
-	{ id: 1, tipo: "oferta", titulo: "Oficinista sector logístico", email: "jose@test.com", fecha: "10/03/2026", desc: "Buscamos una persona con experiencia en gestión de almacén.", autor: "José Gutiérrez" },
-	{ id: 2, tipo: "demanda", titulo: "Psicóloga busca empleo", email: "maria@test.com", fecha: "12/03/2026", desc: "Licenciada en psicología busca su primer empleo.", autor: "María Pérez" },
-	{ id: 3, tipo: "oferta", titulo: "Desarrollador web junior", email: "tech@test.com", fecha: "14/03/2026", desc: "Startup tecnológica busca desarrollador con conocimientos en HTML y JS.", autor: "TechStart SL" },
-	{ id: 4, tipo: "demanda", titulo: "Electricista busca trabajo", email: "carlos@test.com", fecha: "15/03/2026", desc: "Oficial de primera con 5 años de experiencia busca empleo.", autor: "Carlos Ruiz" },
+	{
+		id: 1,
+		tipo: "oferta",
+		titulo: "Oficinista sector logístico",
+		email: "jose@test.com",
+		fecha: "10/03/2026",
+		desc: "Buscamos una persona con experiencia en gestión de almacén.",
+		autor: "José Gutiérrez",
+	},
+	{
+		id: 2,
+		tipo: "demanda",
+		titulo: "Psicóloga busca empleo",
+		email: "maria@test.com",
+		fecha: "12/03/2026",
+		desc: "Licenciada en psicología busca su primer empleo.",
+		autor: "María Pérez",
+	},
+	{
+		id: 3,
+		tipo: "oferta",
+		titulo: "Desarrollador web junior",
+		email: "tech@test.com",
+		fecha: "14/03/2026",
+		desc: "Startup tecnológica busca desarrollador con conocimientos en HTML y JS.",
+		autor: "TechStart SL",
+	},
+	{
+		id: 4,
+		tipo: "demanda",
+		titulo: "Electricista busca trabajo",
+		email: "carlos@test.com",
+		fecha: "15/03/2026",
+		desc: "Oficial de primera con 5 años de experiencia busca empleo.",
+		autor: "Carlos Ruiz",
+	},
 ];
 
 // ─────────────────────────────────────────────
-// APERTURA DE LA BASE DE DATOS
+// APERTURA DE LA BASE DE DATOS (IndexedDB)
 // ─────────────────────────────────────────────
 
 function abrirDB() {
@@ -30,13 +66,18 @@ function abrirDB() {
 		solicitud.onupgradeneeded = function (evento) {
 			const db = evento.target.result;
 
-			if (!db.objectStoreNames.contains(STORE_USUARIOS)) {
-				const storeUsuarios = db.createObjectStore(STORE_USUARIOS, { keyPath: "id", autoIncrement: true });
-				storeUsuarios.createIndex("email", "email", { unique: true });
-			}
+			// if (!db.objectStoreNames.contains(STORE_USUARIOS)) {
+			// 	const storeUsuarios = db.createObjectStore(STORE_USUARIOS, { keyPath: "id", autoIncrement: true });
+			// 	storeUsuarios.createIndex("email", "email", { unique: true });
+			// }
 
 			if (!db.objectStoreNames.contains(STORE_PUBLICACIONES)) {
 				db.createObjectStore(STORE_PUBLICACIONES, { keyPath: "id", autoIncrement: true });
+			}
+
+			// Store de seleccionados para el dashboard
+			if (!db.objectStoreNames.contains(STORE_SELECCIONADOS)) {
+				db.createObjectStore(STORE_SELECCIONADOS, { keyPath: "id" });
 			}
 		};
 
@@ -55,14 +96,19 @@ function abrirDB() {
 // ─────────────────────────────────────────────
 
 export async function inicializarDB() {
-	const usuarios = await obtenerTodosUsuarios();
-	if (usuarios.length === 0) {
-		const db = await abrirDB();
-		for (const u of USUARIOS_INICIALES) {
-			await _insertarConId(db, STORE_USUARIOS, u);
-		}
+	// const usuarios = await obtenerTodosUsuarios();
+	// if (usuarios.length === 0) {
+	// 	const db = await abrirDB();
+	// 	for (const u of USUARIOS_INICIALES) {
+	// 		await _insertarConId(db, STORE_USUARIOS, u);
+	// 	}
+	// }
+	// Usuarios en localStorage
+	if (_getUsuariosLS().length === 0) {
+		_setUsuariosLS(USUARIOS_INICIALES);
 	}
 
+	// Publicaciones en IndexedDB
 	const publicaciones = await obtenerTodasPublicaciones();
 	if (publicaciones.length === 0) {
 		const db = await abrirDB();
@@ -83,65 +129,53 @@ function _insertarConId(db, storeName, objeto) {
 }
 
 // ─────────────────────────────────────────────
-// CRUD — USUARIOS
+// CRUD — USUARIOS (WebStorage / localStorage)
 // ─────────────────────────────────────────────
 
-export async function obtenerTodosUsuarios() {
-	const db = await abrirDB();
-	return new Promise((resolve, reject) => {
-		const tx = db.transaction(STORE_USUARIOS, "readonly");
-		const store = tx.objectStore(STORE_USUARIOS);
-		const req = store.getAll();
-		req.onsuccess = () => resolve(req.result);
-		req.onerror = () => reject(req.error);
-	});
+function _getUsuariosLS() {
+	const data = localStorage.getItem(LS_USUARIOS);
+	return data ? JSON.parse(data) : [];
 }
 
-export async function obtenerUsuarioPorEmail(email) {
-	const usuarios = await obtenerTodosUsuarios();
-	return usuarios.find((u) => u.email === email) || null;
+function _setUsuariosLS(usuarios) {
+	localStorage.setItem(LS_USUARIOS, JSON.stringify(usuarios));
 }
 
-export async function agregarUsuario(usuario) {
-	const db = await abrirDB();
-	return new Promise((resolve, reject) => {
-		const tx = db.transaction(STORE_USUARIOS, "readwrite");
-		const store = tx.objectStore(STORE_USUARIOS);
-		const { id, ...usuarioSinId } = usuario;
-		const req = store.add(usuarioSinId);
-		req.onsuccess = () => resolve(req.result);
-		req.onerror = () => reject(req.error);
-	});
+export function obtenerTodosUsuarios() {
+	return Promise.resolve(_getUsuariosLS());
 }
 
-export async function eliminarUsuario(id) {
-	const db = await abrirDB();
-	return new Promise((resolve, reject) => {
-		const tx = db.transaction(STORE_USUARIOS, "readwrite");
-		const store = tx.objectStore(STORE_USUARIOS);
-		const req = store.delete(id);
-		req.onsuccess = () => resolve();
-		req.onerror = () => reject(req.error);
-	});
+export function obtenerUsuarioPorEmail(email) {
+	const usuarios = _getUsuariosLS();
+	return Promise.resolve(usuarios.find((u) => u.email === email) || null);
 }
 
-export async function actualizarPasswordUsuario(email, nuevaPassword) {
-	const usuario = await obtenerUsuarioPorEmail(email);
-	if (!usuario) throw new Error("Usuario no encontrado");
-	usuario.password = nuevaPassword;
+export function agregarUsuario(usuario) {
+	const usuarios = _getUsuariosLS();
+	const nuevoId = usuarios.length > 0 ? Math.max(...usuarios.map((u) => u.id)) + 1 : 1;
+	const nuevo = { ...usuario, id: nuevoId };
+	usuarios.push(nuevo);
+	_setUsuariosLS(usuarios);
+	return Promise.resolve(nuevoId);
+}
 
-	const db = await abrirDB();
-	return new Promise((resolve, reject) => {
-		const tx = db.transaction(STORE_USUARIOS, "readwrite");
-		const store = tx.objectStore(STORE_USUARIOS);
-		const req = store.put(usuario);
-		req.onsuccess = () => resolve();
-		req.onerror = () => reject(req.error);
-	});
+export function eliminarUsuario(id) {
+	const usuarios = _getUsuariosLS();
+	_setUsuariosLS(usuarios.filter((u) => u.id !== id));
+	return Promise.resolve();
+}
+
+export function actualizarPasswordUsuario(email, nuevaPassword) {
+	const usuarios = _getUsuariosLS();
+	const idx = usuarios.findIndex((u) => u.email === email);
+	if (idx === -1) return Promise.reject(new Error("Usuario no encontrado"));
+	usuarios[idx].password = nuevaPassword;
+	_setUsuariosLS(usuarios);
+	return Promise.resolve();
 }
 
 // ─────────────────────────────────────────────
-// CRUD — PUBLICACIONES
+// CRUD — PUBLICACIONES (IndexedDB)
 // ─────────────────────────────────────────────
 
 export async function obtenerTodasPublicaciones() {
@@ -172,6 +206,43 @@ export async function eliminarPublicacion(id) {
 	return new Promise((resolve, reject) => {
 		const tx = db.transaction(STORE_PUBLICACIONES, "readwrite");
 		const store = tx.objectStore(STORE_PUBLICACIONES);
+		const req = store.delete(id);
+		req.onsuccess = () => resolve();
+		req.onerror = () => reject(req.error);
+	});
+}
+
+// ─────────────────────────────────────────────
+// CRUD — SELECCIONADOS DEL DASHBOARD (IndexedDB)
+// ─────────────────────────────────────────────
+
+export async function obtenerSeleccionados() {
+	const db = await abrirDB();
+	return new Promise((resolve, reject) => {
+		const tx = db.transaction(STORE_SELECCIONADOS, "readonly");
+		const store = tx.objectStore(STORE_SELECCIONADOS);
+		const req = store.getAll();
+		req.onsuccess = () => resolve(req.result.map((r) => r.id));
+		req.onerror = () => reject(req.error);
+	});
+}
+
+export async function agregarSeleccionado(id) {
+	const db = await abrirDB();
+	return new Promise((resolve, reject) => {
+		const tx = db.transaction(STORE_SELECCIONADOS, "readwrite");
+		const store = tx.objectStore(STORE_SELECCIONADOS);
+		const req = store.put({ id });
+		req.onsuccess = () => resolve();
+		req.onerror = () => reject(req.error);
+	});
+}
+
+export async function quitarSeleccionado(id) {
+	const db = await abrirDB();
+	return new Promise((resolve, reject) => {
+		const tx = db.transaction(STORE_SELECCIONADOS, "readwrite");
+		const store = tx.objectStore(STORE_SELECCIONADOS);
 		const req = store.delete(id);
 		req.onsuccess = () => resolve();
 		req.onerror = () => reject(req.error);
